@@ -1,3 +1,4 @@
+
 # =========================
 # ALB SECURITY GROUP
 # =========================
@@ -54,6 +55,14 @@ resource "aws_security_group" "web" {
     security_groups = [aws_security_group.alb.id]
   }
 
+  ingress {
+    description     = "SSH from Bastion Host"
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.management.id]
+  }
+
   egress {
     description = "Allow outbound traffic"
     from_port   = 0
@@ -83,6 +92,14 @@ resource "aws_security_group" "app" {
     to_port         = 8080
     protocol        = "tcp"
     security_groups = [aws_security_group.web.id]
+  }
+
+  ingress {
+    description     = "SSH from Bastion Host"
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.management.id]
   }
 
   egress {
@@ -116,6 +133,14 @@ resource "aws_security_group" "database" {
     security_groups = [aws_security_group.app.id]
   }
 
+  ingress {
+    description     = "SSH from Bastion Host"
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.management.id]
+  }
+
   egress {
     description = "Allow outbound traffic"
     from_port   = 0
@@ -138,6 +163,14 @@ resource "aws_security_group" "management" {
   name        = "cloud-network-management-sg"
   description = "Security group for management infrastructure"
   vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description = "SSH from administrator IP"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = [var.admin_cidr]
+  }
 
   egress {
     description = "Allow outbound management traffic"
