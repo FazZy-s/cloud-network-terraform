@@ -5,7 +5,7 @@
 
 resource "aws_key_pair" "academy" {
   key_name   = "cloud-network-academy-key"
-  public_key = file("C:/Users/Fazzy/.ssh/academy-project.pub")
+  public_key = file(pathexpand("~/.ssh/academy-project.pub"))
 
   tags = {
     Name = "cloud-network-academy-key"
