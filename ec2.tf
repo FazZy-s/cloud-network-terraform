@@ -10,8 +10,11 @@ resource "aws_key_pair" "academy" {
   tags = {
     Name = "cloud-network-academy-key"
   }
-}
 
+  lifecycle {
+    ignore_changes = [public_key]
+  }
+}
 # =========================
 # WEB SERVER A
 # =========================
@@ -127,6 +130,7 @@ resource "aws_instance" "database" {
 # =========================
 
 resource "aws_instance" "bastion" {
+  source_dest_check           = false
   ami                         = "ami-0c230065b91270bc6"
   instance_type               = "t2.micro"
   subnet_id                   = aws_subnet.public_a.id

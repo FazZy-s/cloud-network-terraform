@@ -1,3 +1,4 @@
+
 data "aws_availability_zones" "available" {
   state = "available"
 }
@@ -164,6 +165,18 @@ resource "aws_route_table" "app_b" {
   }
 }
 
+resource "aws_route" "app_a_bastion" {
+  route_table_id         = aws_route_table.app_a.id
+  destination_cidr_block = "0.0.0.0/0"
+  network_interface_id   = "eni-0202f791588937d84"
+}
+
+resource "aws_route" "app_b_bastion" {
+  route_table_id         = aws_route_table.app_b.id
+  destination_cidr_block = "0.0.0.0/0"
+  network_interface_id   = "eni-0202f791588937d84"
+}
+
 resource "aws_route_table_association" "app_a" {
   subnet_id      = aws_subnet.app_a.id
   route_table_id = aws_route_table.app_a.id
@@ -192,6 +205,18 @@ resource "aws_route_table" "database_b" {
   tags = {
     Name = "Database-Route-Table-B"
   }
+}
+
+resource "aws_route" "database_a_bastion" {
+  route_table_id         = aws_route_table.database_a.id
+  destination_cidr_block = "0.0.0.0/0"
+  network_interface_id   = "eni-0202f791588937d84"
+}
+
+resource "aws_route" "database_b_bastion" {
+  route_table_id         = aws_route_table.database_b.id
+  destination_cidr_block = "0.0.0.0/0"
+  network_interface_id   = "eni-0202f791588937d84"
 }
 
 resource "aws_route_table_association" "database_a" {

@@ -172,6 +172,24 @@ resource "aws_security_group" "management" {
     cidr_blocks = [var.admin_cidr]
   }
 
+
+  # Allow only App/Database subnets with a default route through this Bastion.
+  dynamic "ingress" {
+    for_each = { http = 80, https = 443 }
+    content {
+      description = "Private subnet ${upper(ingress.key)} traffic for NAT"
+      from_port   = ingress.value
+      to_port     = ingress.value
+      protocol    = "tcp"
+      cidr_blocks = [
+        aws_subnet.app_a.cidr_block,
+        aws_subnet.app_b.cidr_block,
+        aws_subnet.database_a.cidr_block,
+        aws_subnet.database_b.cidr_block,
+      ]
+    }
+  }
+
   egress {
     description = "Allow outbound management traffic"
     from_port   = 0
